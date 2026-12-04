@@ -34,18 +34,18 @@ This project provides a React interface backed by a Spring Boot REST API and a M
 - Registration collects owner and store details and validates submitted data.
 - Admins can view and update their authenticated store's profile.
 - Store name and profile information are displayed dynamically in relevant parts of the interface.
-- Public Staff registration is disabled; Admins create and manage Staff accounts.
+- Public Staff registration is disabled; Admins create and manage Staff accounts. Admin and Staff login choices are also checked against the actual account role by the backend.
 
 ### Inventory and operations
 
 - **Medicines:** store-scoped medicine catalog and Admin-managed records.
 - **Inventory:** batch number, quantity, prices, manufacture/expiry dates, and expiry/low-stock indicators.
 - **Suppliers:** Admin-managed supplier directory.
-- **Purchases:** Admins can record purchases; backend purchase processing updates stock.
+- **Purchases:** Admins select a store distributor, record multiple medicine/batch lines, optionally quick-add a medicine, and update inventory transactionally.
 - **Sales:** Admins and Staff can record sales; backend sale processing updates stock.
 - **Dashboard and reports:** store-scoped summary and sales/inventory reporting.
-- **Invoices:** sale invoice details include the current store's information.
-- **Reports:** the UI supports CSV export and browser printing.
+- **Invoices:** printable A4 invoices use authenticated store and sale details, including line-level discount and tax allocations.
+- **Reports:** date-filtered reports can be printed without dashboard chrome or exported as Excel-friendly UTF-8 CSV.
 
 ### Roles in the application
 
@@ -159,10 +159,10 @@ The registration endpoint is public and creates the first Admin for a new store.
 | `medicines`                    | Store-specific medicine catalog                                  |
 | `medicine_batches`             | Store-specific stock batches linked to medicines                 |
 | `suppliers`                    | Store-specific supplier records                                  |
-| `purchases` / `purchase_items` | Purchase headers and their line-item snapshots                   |
+| `purchases` / `purchase_items` | Distributor-linked purchase headers; lines reference medicine and received batch where available |
 | `sales` / `sale_items`         | Sales headers and their line-item snapshots                      |
 
-The purchase and sale line-item tables store transaction details. They are linked to their respective transaction headers; their item rows are not modeled as foreign-key links to medicine records.
+New purchase lines reference their medicine and received stock batch; the purchase header references the store-scoped distributor. These references are nullable for historical rows so an additive upgrade preserves old purchase data. Sale line items retain transaction snapshots and per-line allocated discount/tax.
 
 ### Current authorization note
 
@@ -177,6 +177,7 @@ The frontend limits Reports & Analytics to Admin users, and the dashboard report
 - Registration and login are public; business APIs require authentication, with role checks on selected Admin operations.
 - Store profile reads use the authenticated user's store; profile updates are Admin-only.
 - Public Staff registration is disabled.
+- Admin and Staff login selections send an expected role; the backend verifies the account role before issuing a JWT. Staff accounts remain Admin-created only.
 
 The frontend API client currently targets `http://localhost:8080/api`; the local Vite origin on port `5173` is allowed by backend CORS configuration.
 
@@ -261,6 +262,10 @@ This migration is for the original schema, which contained a `users` table witho
 
 **Run this migration once only.** It alters `users` and is not safe to rerun. Do not use it on a fresh database or on a database that has already been migrated. If the existing database has a different or partially migrated schema, inspect it and prepare a reviewed migration before starting the application. Do not run `schema.sql` as a substitute for migrating an existing database.
 
+### Existing multi-tenant database
+
+For a database already using the V2 multi-tenant schema, back it up and apply `backend\schema\migration\V3__purchase_workflow_and_sale_line_totals.sql` once. The migration adds nullable purchase references and zero-default sale line totals; existing purchases and sales are retained. Apply V3 before starting the updated backend against that database.
+
 ## Environment variables
 
 The backend reads these variables from its process environment. Set them in the terminal or IDE run configuration that launches Spring Boot; do not commit real values to the repository.
@@ -315,16 +320,15 @@ npm run preview
 
 ## Tests and build status
 
-Last verified locally during this implementation:
+Last verified locally:
 
 | Check               | Result                                                   |
 | ------------------- | -------------------------------------------------------- |
-| `mvn clean compile` | Passed                                                   |
-| `mvn test`          | Passed: 12 tests, 0 failures, 0 errors                   |
+| `mvn test`          | Passed: 21 tests, 0 failures, 0 errors                   |
 | `npm run build`     | Passed                                                   |
 | `git diff --check`  | Passed; Git emitted only line-ending conversion warnings |
 
-The backend tests include registration success/password mismatch/duplicate email cases, request validation, and service-level tenant-scope checks for medicines, inventory batches, suppliers, purchases, sales, and staff. The tenant tests use mocked repositories; they are not HTTP integration tests. No live MySQL/API or browser end-to-end run has been completed, so deployment-specific behavior still needs local verification.
+The backend tests include registration validation, selected-role Admin/Staff login, transactional purchase workflow behavior, sale total allocation, and service-level tenant-scope checks. The tenant and service tests use mocked repositories; they are not HTTP integration tests. No live MySQL/API registration or login run has been completed, so deployment-specific behavior still needs local verification.
 
 ## Future Enhancements
 

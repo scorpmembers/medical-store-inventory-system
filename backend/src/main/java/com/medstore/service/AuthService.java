@@ -150,6 +150,10 @@ public class AuthService {
             throw new BadCredentialsException("Invalid email or password.");
         }
 
+        if (request.getExpectedRole() != null && user.getRole() != request.getExpectedRole()) {
+            throw new BadCredentialsException("Invalid email or password for the selected login.");
+        }
+
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();

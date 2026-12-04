@@ -159,15 +159,16 @@ export default function RegisterStorePage({ onRegistered, onBackToLogin }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-teal-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#062c30] via-[#0a4144] to-[#0d5a58] flex items-center justify-center p-4 sm:p-8">
       <div className="w-full max-w-2xl">
         {/* Header */}
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-600 shadow-lg mb-3">
-            <Pill className="w-7 h-7 text-white" />
+        <div className="text-center mb-6 animate-[fade-in_350ms_ease-out]">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-300 shadow-lg shadow-black/20 mb-3">
+            <Pill className="w-7 h-7 text-[#062c30]" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-800">Register Your Medical Store</h1>
-          <p className="text-sm text-slate-500 mt-1">Create your store account to get started</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-200/75">MedStore · Pharmacy Operations</p>
+          <h1 className="text-2xl font-bold text-white mt-2">Register Your Medical Store</h1>
+          <p className="text-sm text-teal-100/70 mt-1">Set up your pharmacy workspace and administrator account</p>
         </div>
 
         {/* Progress Indicator */}
@@ -189,7 +190,7 @@ export default function RegisterStorePage({ onRegistered, onBackToLogin }) {
         </div>
 
         {/* Form Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div className="bg-white rounded-2xl shadow-2xl shadow-black/20 border border-white/60 p-6 sm:p-8">
           {/* Error Message */}
           {error && (
             <div className="flex items-center gap-2 p-3 mb-5 bg-rose-50 border border-rose-200 rounded-lg text-sm text-rose-700">
@@ -311,7 +312,7 @@ export default function RegisterStorePage({ onRegistered, onBackToLogin }) {
         <div className="text-center mt-5">
           <button
             onClick={onBackToLogin}
-            className="text-sm text-teal-700 hover:text-teal-800 font-medium hover:underline transition-colors"
+            className="text-sm text-teal-100 hover:text-white font-medium hover:underline transition-colors"
           >
             ← Already have an account? Sign In
           </button>

@@ -14,6 +14,8 @@ public interface MedicineRepository extends JpaRepository<Medicine, Long> {
 
     Optional<Medicine> findByIdAndStoreId(Long id, Long storeId);
 
+    Optional<Medicine> findFirstByStoreIdAndNameIgnoreCase(Long storeId, String name);
+
     List<Medicine> findByStoreIdAndCategoryAndActiveTrue(Long storeId, String category);
 
     boolean existsByStoreIdAndNameIgnoreCase(Long storeId, String name);

@@ -114,6 +114,7 @@ CREATE TABLE IF NOT EXISTS `medicine_batches` (
 CREATE TABLE IF NOT EXISTS `purchases` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `store_id` BIGINT NOT NULL,
+    `supplier_id` BIGINT DEFAULT NULL,
     `purchase_code` VARCHAR(50) NOT NULL,
     `invoice_number` VARCHAR(80) DEFAULT NULL,
     `supplier_name` VARCHAR(120) NOT NULL,
@@ -123,24 +124,33 @@ CREATE TABLE IF NOT EXISTS `purchases` (
     `created_at` DATETIME NOT NULL,
     PRIMARY KEY (`id`),
     INDEX `idx_purchases_store` (`store_id`),
+    INDEX `idx_purchases_supplier` (`supplier_id`),
     INDEX `idx_purchases_invoice` (`invoice_number`),
     INDEX `idx_purchases_date` (`purchase_date`),
-    CONSTRAINT `fk_purchases_store` FOREIGN KEY (`store_id`) REFERENCES `stores` (`id`)
+    CONSTRAINT `fk_purchases_store` FOREIGN KEY (`store_id`) REFERENCES `stores` (`id`),
+    CONSTRAINT `fk_purchases_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `purchase_items` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `purchase_id` BIGINT NOT NULL,
+    `medicine_id` BIGINT DEFAULT NULL,
+    `batch_id` BIGINT DEFAULT NULL,
     `medicine_name` VARCHAR(150) NOT NULL,
     `batch_number` VARCHAR(50) NOT NULL,
     `quantity` INT NOT NULL,
     `purchase_price` DECIMAL(10,2) NOT NULL,
     `selling_price` DECIMAL(10,2) DEFAULT NULL,
+    `mfg_date` DATE DEFAULT NULL,
     `expiry_date` DATE DEFAULT NULL,
     `total_cost` DECIMAL(12,2) NOT NULL,
     PRIMARY KEY (`id`),
     INDEX `idx_purchase_items_purchase` (`purchase_id`),
-    CONSTRAINT `fk_purchase_items_purchase` FOREIGN KEY (`purchase_id`) REFERENCES `purchases` (`id`) ON DELETE CASCADE
+    INDEX `idx_purchase_items_medicine` (`medicine_id`),
+    INDEX `idx_purchase_items_batch` (`batch_id`),
+    CONSTRAINT `fk_purchase_items_purchase` FOREIGN KEY (`purchase_id`) REFERENCES `purchases` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_purchase_items_medicine` FOREIGN KEY (`medicine_id`) REFERENCES `medicines` (`id`),
+    CONSTRAINT `fk_purchase_items_batch` FOREIGN KEY (`batch_id`) REFERENCES `medicine_batches` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `sales` (
@@ -173,6 +183,8 @@ CREATE TABLE IF NOT EXISTS `sale_items` (
     `quantity` INT NOT NULL,
     `unit_price` DECIMAL(10,2) NOT NULL,
     `total_price` DECIMAL(12,2) NOT NULL,
+    `discount` DECIMAL(10,2) NOT NULL DEFAULT 0,
+    `tax` DECIMAL(10,2) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     INDEX `idx_sale_items_sale` (`sale_id`),
     INDEX `idx_sale_items_batch` (`batch_number`),

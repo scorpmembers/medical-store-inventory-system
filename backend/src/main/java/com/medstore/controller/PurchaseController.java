@@ -1,6 +1,7 @@
 package com.medstore.controller;
 
 import com.medstore.dto.ApiResponse;
+import com.medstore.dto.CreatePurchaseRequest;
 import com.medstore.dto.PurchaseResponse;
 import com.medstore.model.Purchase;
 import com.medstore.security.CustomUserDetails;
@@ -11,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -41,9 +43,9 @@ public class PurchaseController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<PurchaseResponse>> createPurchase(
-            @RequestBody Purchase purchase,
+            @Valid @RequestBody CreatePurchaseRequest request,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        Purchase created = purchaseService.createPurchase(userDetails.getStoreId(), purchase);
+        Purchase created = purchaseService.createPurchase(userDetails.getStoreId(), request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Purchase recorded and inventory updated", PurchaseResponse.from(created)));
     }

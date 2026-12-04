@@ -1,5 +1,5 @@
 import React from 'react';
-import { Printer, CheckCircle, Pill, Phone, MapPin, FileText } from 'lucide-react';
+import { Printer, Pill, Phone, MapPin } from 'lucide-react';
 import Modal from './Modal';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import { useStore } from '../context/StoreContext';
@@ -8,20 +8,17 @@ export default function InvoiceModal({ isOpen, onClose, sale }) {
   const { storeProfile, user } = useStore();
   if (!sale) return null;
 
-  const storeName = storeProfile?.storeName || user?.storeName || 'Medical Store';
+  const storeName = storeProfile?.storeName || user?.storeName || 'Store';
   const storeAddress = [
     storeProfile?.address || user?.address,
     storeProfile?.city,
     storeProfile?.state,
     storeProfile?.pincode,
   ].filter(Boolean).join(', ');
-  const storeCompliance = [
-    storeProfile?.phone,
-    storeProfile?.drugLicenseNumber && `Drug Lic: ${storeProfile.drugLicenseNumber}`,
-    storeProfile?.gstin && `GSTIN: ${storeProfile.gstin}`,
-  ].filter(Boolean).join(' | ');
-
   const handlePrint = () => {
+    const cleanup = () => document.body.classList.remove('print-invoice');
+    document.body.classList.add('print-invoice');
+    window.addEventListener('afterprint', cleanup, { once: true });
     window.print();
   };
 
@@ -50,7 +47,7 @@ export default function InvoiceModal({ isOpen, onClose, sale }) {
         </>
       }
     >
-      <div id="printable-invoice" className="p-2 text-slate-800">
+      <article id="printable-invoice" className="p-2 text-slate-800">
         {/* Pharmacy Header */}
         <div className="border-b border-slate-200 pb-4 mb-4 text-center sm:text-left sm:flex sm:justify-between sm:items-start">
           <div>
@@ -64,17 +61,21 @@ export default function InvoiceModal({ isOpen, onClose, sale }) {
             </div>
             <p className="text-xs text-slate-500 flex items-center justify-center sm:justify-start gap-1">
               <MapPin className="w-3.5 h-3.5 text-slate-400" />
-              {storeAddress || 'Store address not provided'}
+              {storeAddress || 'Address not provided'}
             </p>
             <p className="text-xs text-slate-500 flex items-center justify-center sm:justify-start gap-1 mt-0.5">
               <Phone className="w-3.5 h-3.5 text-slate-400" />
-              {storeCompliance || 'Store contact details not provided'}
+              {[storeProfile?.phone, storeProfile?.email, storeProfile?.gstin && `GSTIN: ${storeProfile.gstin}`]
+                .filter(Boolean).join(' | ') || 'Contact details not provided'}
             </p>
+            {storeProfile?.drugLicenseNumber && (
+              <p className="mt-0.5 text-xs text-slate-500">Drug License: {storeProfile.drugLicenseNumber}</p>
+            )}
           </div>
 
           <div className="mt-3 sm:mt-0 text-center sm:text-right">
             <span className="inline-block px-2.5 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200">
-              PAID INVOICE
+            SALES INVOICE
             </span>
             <div className="text-xs text-slate-500 mt-1 font-mono">
               #{sale.invoiceNumber}
@@ -103,9 +104,9 @@ export default function InvoiceModal({ isOpen, onClose, sale }) {
             <span className="text-slate-700 font-medium">
               Date: <strong>{formatDate(sale.date)}</strong>
             </span>
-            <span className="text-slate-500 block">Time: {sale.time || '10:30 AM'}</span>
+            <span className="text-slate-500 block">Time: {sale.time || '-'}</span>
             <span className="text-slate-600 block mt-0.5">
-              Payment: <strong className="uppercase text-teal-700 font-semibold">{sale.paymentMethod || 'CASH'}</strong>
+              Payment: <strong className="uppercase text-teal-700 font-semibold">{sale.paymentMethod || '-'}</strong>
             </span>
           </div>
         </div>
@@ -119,7 +120,9 @@ export default function InvoiceModal({ isOpen, onClose, sale }) {
                 <th className="py-2 px-3">Medicine Description</th>
                 <th className="py-2 px-3">Batch No.</th>
                 <th className="py-2 px-3 text-right">Qty</th>
-                <th className="py-2 px-3 text-right">Rate</th>
+                <th className="py-2 px-3 text-right">Unit price</th>
+                <th className="py-2 px-3 text-right">Discount</th>
+                <th className="py-2 px-3 text-right">Tax</th>
                 <th className="py-2 px-3 text-right">Amount</th>
               </tr>
             </thead>
@@ -139,8 +142,18 @@ export default function InvoiceModal({ isOpen, onClose, sale }) {
                   <td className="py-2 px-3 text-right text-slate-600">
                     {formatCurrency(item.unitPrice)}
                   </td>
+                  <td className="py-2 px-3 text-right text-slate-600">
+                    {formatCurrency(item.discount)}
+                  </td>
+                  <td className="py-2 px-3 text-right text-slate-600">
+                    {formatCurrency(item.tax)}
+                  </td>
                   <td className="py-2 px-3 text-right font-medium text-slate-800">
-                    {formatCurrency(item.total || item.quantity * item.unitPrice)}
+                    {formatCurrency(
+                      (Number(item.totalPrice ?? item.total ?? item.quantity * item.unitPrice) || 0)
+                      - (Number(item.discount) || 0)
+                      + (Number(item.tax) || 0)
+                    )}
                   </td>
                 </tr>
               ))}
@@ -179,7 +192,7 @@ export default function InvoiceModal({ isOpen, onClose, sale }) {
           <p className="font-medium text-slate-600">Thank you for visiting {storeName}! Wish you good health.</p>
           <p className="mt-0.5">Please consult registered doctor before consuming medicines. Keep out of reach of children.</p>
         </div>
-      </div>
+      </article>
     </Modal>
   );
 }

@@ -1,5 +1,6 @@
 package com.medstore.dto;
 
+import com.medstore.model.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
@@ -11,6 +12,8 @@ public class LoginRequest {
 
     @NotBlank(message = "Password is required")
     private String password;
+
+    private Role expectedRole;
 
     public LoginRequest() {
     }
@@ -34,5 +37,13 @@ public class LoginRequest {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Role getExpectedRole() {
+        return expectedRole;
+    }
+
+    public void setExpectedRole(Role expectedRole) {
+        this.expectedRole = expectedRole;
     }
 }

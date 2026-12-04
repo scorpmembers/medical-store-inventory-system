@@ -42,16 +42,14 @@ const normalizeSale = (sale) => ({
 });
 
 const normalizePurchase = (purchase) => {
-  const item = purchase.items?.[0] || {};
+  const items = purchase.items || [];
   return {
     ...purchase,
     purchaseId: purchase.purchaseCode,
     date: purchase.purchaseDate,
-    medicineId: item.medicineId,
-    medicineName: item.medicineName || '',
-    batchNumber: item.batchNumber || '',
-    quantity: item.quantity || 0,
-    purchasePrice: item.purchasePrice || 0,
+    medicineName: items.map((item) => item.medicineName).filter(Boolean).join(', '),
+    batchNumber: items.map((item) => item.batchNumber).filter(Boolean).join(', '),
+    quantity: items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0),
     totalAmount: purchase.totalAmount,
   };
 };
@@ -187,12 +185,12 @@ export const StoreProvider = ({ children }) => {
   /**
    * Authenticate against the Spring Boot backend.
    */
-  const login = async (email, password) => {
+  const login = async (email, password, expectedRole) => {
     if (!email || !password) {
       throw new Error('Please enter both email and password.');
     }
 
-    const authData = responseData(await authApi.login({ email, password }));
+    const authData = responseData(await authApi.login({ email, password, expectedRole }));
     if (!authData?.token || !authData?.storeId) {
       throw new Error('Login response did not contain a valid session and store.');
     }
@@ -424,31 +422,29 @@ export const StoreProvider = ({ children }) => {
   const addPurchase = async (purchaseData) => {
     try {
       const created = responseData(await purchaseApi.create({
-        purchaseCode: `PUR-${Date.now()}`,
+        supplierId: Number(purchaseData.supplierId),
         invoiceNumber: purchaseData.invoiceNumber,
-        supplierName: purchaseData.supplierName,
-        totalAmount: Number(purchaseData.quantity) * Number(purchaseData.purchasePrice),
-        purchaseDate: purchaseData.date || new Date().toISOString().split('T')[0],
-        status: 'Received',
-        items: [{
-          medicineName: purchaseData.medicineName,
-          batchNumber: purchaseData.batchNumber.toUpperCase(),
-          quantity: Number(purchaseData.quantity),
-          purchasePrice: Number(purchaseData.purchasePrice),
-          sellingPrice: Number(purchaseData.sellingPrice),
-          expiryDate: purchaseData.expiryDate,
-          totalCost: Number(purchaseData.quantity) * Number(purchaseData.purchasePrice),
-        }],
+        purchaseDate: purchaseData.purchaseDate || new Date().toISOString().split('T')[0],
+        items: purchaseData.items.map((item) => ({
+          ...item,
+          medicineId: item.medicineId ? Number(item.medicineId) : null,
+          batchNumber: item.batchNumber.trim().toUpperCase(),
+          quantity: Number(item.quantity),
+          purchasePrice: Number(item.purchasePrice),
+          sellingPrice: Number(item.sellingPrice),
+        })),
       }));
       const normalizedCreated = normalizePurchase(created);
       setPurchases((prev) => [normalizedCreated, ...prev]);
       try {
-        const [batchResponse, purchasesResponse] = await Promise.all([
+        const [batchResponse, purchasesResponse, medicinesResponse] = await Promise.all([
           inventoryApi.getAll(),
           purchaseApi.getAll(),
+          medicineApi.getAll(),
         ]);
         setBatches((responseData(batchResponse) || []).map(normalizeBatch));
         setPurchases((responseData(purchasesResponse) || []).map(normalizePurchase));
+        setMedicines(responseData(medicinesResponse) || []);
       } catch (refreshError) {
         showToast(refreshError.message || 'Purchase saved, but inventory refresh failed.', 'warning', 'Refresh Failed');
       }

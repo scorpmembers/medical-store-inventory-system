@@ -503,7 +503,7 @@ export default function SuppliersPage() {
       >
         <p className="text-xs text-slate-600">
           Delete supplier entry for <strong className="text-slate-900">{deletingSupplier?.name}</strong>?
-          Historical purchase records will remain intact.
+          Distributors with linked purchase history cannot be deleted.
         </p>
       </Modal>
     </div>

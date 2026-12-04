@@ -40,6 +40,7 @@ export default function SalesPage() {
   const [doctorName, setDoctorName] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('Cash'); // 'Cash', 'UPI', 'Card'
   const [discountAmount, setDiscountAmount] = useState('');
+  const [taxAmount, setTaxAmount] = useState('');
 
   // Current Item Selection
   const [selectedMedicineId, setSelectedMedicineId] = useState(medicines[0]?.id || '');
@@ -160,7 +161,8 @@ export default function SalesPage() {
   // Calculations
   const subtotal = cartItems.reduce((sum, item) => sum + item.total, 0);
   const discount = Math.min(subtotal, Math.max(0, Number(discountAmount) || 0));
-  const grandTotal = Math.max(0, subtotal - discount);
+  const tax = Math.max(0, Number(taxAmount) || 0);
+  const grandTotal = Math.max(0, subtotal - discount + tax);
 
   // Complete Checkout
   const handleCompleteSale = async (e) => {
@@ -178,7 +180,7 @@ export default function SalesPage() {
       items: cartItems,
       subtotal,
       discount,
-      tax: 0,
+      tax,
       grandTotal
     };
 
@@ -190,6 +192,7 @@ export default function SalesPage() {
       setCustomerPhone('');
       setDoctorName('');
       setDiscountAmount('');
+      setTaxAmount('');
       // Open invoice modal for immediate viewing / printing
       setActiveInvoice(recordedSale);
     }
@@ -523,6 +526,21 @@ export default function SalesPage() {
               />
             </div>
 
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Tax (₹)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                value={taxAmount}
+                onChange={(e) => setTaxAmount(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+
             {/* Financial Totals */}
             <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-2">
               <div className="flex justify-between text-slate-600">
@@ -533,6 +551,12 @@ export default function SalesPage() {
                 <div className="flex justify-between text-emerald-600">
                   <span>Discount Applied:</span>
                   <span>-{formatCurrency(discount)}</span>
+                </div>
+              )}
+              {tax > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>Tax:</span>
+                  <span>+{formatCurrency(tax)}</span>
                 </div>
               )}
               <div className="flex justify-between text-base font-bold text-slate-900 border-t border-slate-200 pt-2">

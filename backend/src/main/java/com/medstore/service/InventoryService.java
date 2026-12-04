@@ -5,6 +5,7 @@ import com.medstore.model.Medicine;
 import com.medstore.model.Store;
 import com.medstore.repository.BatchRepository;
 import com.medstore.repository.MedicineRepository;
+import com.medstore.repository.PurchaseRepository;
 import com.medstore.repository.StoreRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,9 @@ public class InventoryService {
 
     @Autowired
     private StoreRepository storeRepository;
+
+    @Autowired
+    private PurchaseRepository purchaseRepository;
 
     @Transactional(readOnly = true)
     public List<Batch> getAllBatches(Long storeId) {
@@ -77,6 +81,9 @@ public class InventoryService {
     @Transactional
     public void deleteBatch(Long id, Long storeId) {
         Batch batch = getBatchById(id, storeId);
+        if (purchaseRepository.countPurchaseLinesForBatchAndStore(id, storeId) > 0) {
+            throw new IllegalArgumentException("This batch is linked to purchase history and cannot be deleted. Update its stock instead.");
+        }
         batchRepository.delete(batch);
     }
 }

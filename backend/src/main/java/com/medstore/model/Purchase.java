@@ -22,6 +22,10 @@ public class Purchase {
     @JoinColumn(name = "store_id", nullable = false)
     private Store store;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id")
+    private Supplier supplier;
+
     @Column(name = "purchase_code", nullable = false, length = 50)
     private String purchaseCode;
 
@@ -79,6 +83,14 @@ public class Purchase {
 
     public void setStore(Store store) {
         this.store = store;
+    }
+
+    public Supplier getSupplier() {
+        return supplier;
+    }
+
+    public void setSupplier(Supplier supplier) {
+        this.supplier = supplier;
     }
 
     public String getPurchaseCode() {

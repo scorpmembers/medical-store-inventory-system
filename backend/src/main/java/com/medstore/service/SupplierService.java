@@ -4,6 +4,7 @@ import com.medstore.model.Store;
 import com.medstore.model.Supplier;
 import com.medstore.repository.StoreRepository;
 import com.medstore.repository.SupplierRepository;
+import com.medstore.repository.PurchaseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,9 @@ public class SupplierService {
 
     @Autowired
     private StoreRepository storeRepository;
+
+    @Autowired
+    private PurchaseRepository purchaseRepository;
 
     @Transactional(readOnly = true)
     public List<Supplier> getAllSuppliers(Long storeId) {
@@ -61,6 +65,9 @@ public class SupplierService {
     @Transactional
     public void deleteSupplier(Long id, Long storeId) {
         Supplier supplier = getSupplierById(id, storeId);
+        if (purchaseRepository.countBySupplierAndStore(id, storeId) > 0) {
+            throw new IllegalArgumentException("This distributor has purchase history and cannot be deleted.");
+        }
         supplierRepository.delete(supplier);
     }
 }

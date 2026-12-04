@@ -20,6 +20,14 @@ public class PurchaseItem {
     @JsonIgnore
     private Purchase purchase;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "medicine_id")
+    private Medicine medicine;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "batch_id")
+    private Batch batch;
+
     @Column(name = "medicine_name", nullable = false, length = 150)
     private String medicineName;
 
@@ -37,6 +45,9 @@ public class PurchaseItem {
 
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
+
+    @Column(name = "mfg_date")
+    private LocalDate mfgDate;
 
     @Column(name = "total_cost", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalCost;
@@ -70,6 +81,22 @@ public class PurchaseItem {
 
     public void setPurchase(Purchase purchase) {
         this.purchase = purchase;
+    }
+
+    public Medicine getMedicine() {
+        return medicine;
+    }
+
+    public void setMedicine(Medicine medicine) {
+        this.medicine = medicine;
+    }
+
+    public Batch getBatch() {
+        return batch;
+    }
+
+    public void setBatch(Batch batch) {
+        this.batch = batch;
     }
 
     public String getMedicineName() {
@@ -118,6 +145,14 @@ public class PurchaseItem {
 
     public void setExpiryDate(LocalDate expiryDate) {
         this.expiryDate = expiryDate;
+    }
+
+    public LocalDate getMfgDate() {
+        return mfgDate;
+    }
+
+    public void setMfgDate(LocalDate mfgDate) {
+        this.mfgDate = mfgDate;
     }
 
     public BigDecimal getTotalCost() {

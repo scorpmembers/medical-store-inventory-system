@@ -53,7 +53,9 @@ public record SaleResponse(
             String batchNumber,
             int quantity,
             BigDecimal unitPrice,
-            BigDecimal totalPrice
+            BigDecimal totalPrice,
+            BigDecimal discount,
+            BigDecimal tax
     ) {
         private static ItemResponse from(SaleItem item) {
             return new ItemResponse(
@@ -62,7 +64,9 @@ public record SaleResponse(
                     item.getBatchNumber(),
                     item.getQuantity(),
                     item.getUnitPrice(),
-                    item.getTotalPrice()
+                    item.getTotalPrice(),
+                    item.getDiscount(),
+                    item.getTax()
             );
         }
     }
